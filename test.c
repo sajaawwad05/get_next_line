@@ -35,19 +35,22 @@ char *append_buffer(char *stash, char *buffer)
 	while (buffer[j])
 		j++;
 	str = malloc (i + j + 1);
+	if (!str)
+		return (NULL);
+
+	i = 0;
+	j = 0;
 	while (stash[i])
 	{
-		str = stash[i];
-		str++;
+		str[i] = stash[i];
 		i++;
 	}
 	while (buffer[j])
 	{
-		str = buffer[j];
-		str++;
+		str[i + j] = buffer[j];
 		j++;
 	}
-	str[i + j + 1] = '\0';
+	str[i + j] = '\0';
 	return (str);
 }
 
@@ -55,27 +58,21 @@ char *read_and_stash(int fd, char *stash)
 {
 	char buffer[BUFFER_SIZE + 1];
 	int bytes;
-	int i;
 
-	bytes = read(fd, buffer, BUFFER_SIZE);
-	if (bytes < 0)
-		return (NULL);
-	if (bytes == 0)
-		return (stash);
-	buffer[bytes] = '\0';
-	i = 0;
-	while (stash[i])
-		i++;
-	bytes = 0;
-	while (buffer[bytes])
+	while (bytes = read(fd, buffer, BUFFER_SIZE) > 0)
 	{
-		stash[i] = buffer[bytes];
 		if (find_newline(stash) >= 0)
 			return (stash);
-		return (NULL);
-		bytes++;
+		if (bytes == -1)
+			return (NULL);
+		if (bytes == 0)
+			return (stash);
+		buffer[bytes] = '\0';
+		while (find_newline(stash) != -1 || bytes != 0)
+			append_buffer(stash, buffer);
+		return (stash);
+
 	}
-	return (stash);
 }
 
 
