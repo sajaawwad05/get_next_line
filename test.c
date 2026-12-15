@@ -8,7 +8,6 @@
 #endif
 
 
-
 int find_newline(char *stash)
 {
 	int	i;
@@ -22,28 +21,32 @@ int find_newline(char *stash)
 	}
 	return (-1);
 }
+
 char *read_and_stash(int fd, char *stash)
 {
-	int fd;
 	char buffer[BUFFER_SIZE + 1];
 	int bytes;
 	int i;
 
 	bytes = read(fd, buffer, BUFFER_SIZE);
 	if (bytes < 0)
-		return (1);
+		return (NULL);
 	if (bytes == 0)
-		return (0);
+		return (*stash);
 	buffer[bytes] = '\0';
-	while (buffer[bytes])
-		bytes++;
 	i = 0;
-	while (stash[i] != '\n')
-	{
-		buffer[bytes] = stash[i];
+	while (stash[i])
 		i++;
+	bytes = 0;
+	while (buffer[bytes])
+	{
+		stash[i] = buffer[bytes];
+		if (find_newline(stash) >= 0)
+			return (&stash);
+		return (NULL);
+		bytes++;
 	}
-	return stash;
+	return (stash);
 }
 
 
