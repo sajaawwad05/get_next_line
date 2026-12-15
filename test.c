@@ -57,43 +57,57 @@ char *append_buffer(char *stash, char *buffer)
 char *read_and_stash(int fd, char *stash)
 {
 	char buffer[BUFFER_SIZE + 1];
+	char	*new_stash;
 	int bytes;
 
-	while (bytes = read(fd, buffer, BUFFER_SIZE) > 0)
+	while (find_newline(stash) == -1)
 	{
-		if (find_newline(stash) >= 0)
-			return (stash);
-		if (bytes == -1)
+		bytes = read(fd, buffer, BUFFER_SIZE);
+		if (bytes < 0)
 			return (NULL);
 		if (bytes == 0)
-			return (stash);
+			return (break);
 		buffer[bytes] = '\0';
-		while (find_newline(stash) != -1 || bytes != 0)
-			append_buffer(stash, buffer);
-		return (stash);
-
+		new_stash = append_buffer(stash, buffer);
+		if (!new_stash)
+			return (NULL);
+		free(stash);
+		stash = new_stash;
 	}
+	return (stash);
 }
 
-
-int main(void)
+char *extract_line(char **stash)
 {
-    int fd;
-    char buffer[BUFFER_SIZE + 1];
-    char *stash;
-    int bytes;
+	int	i;
+	int	index;
+	char	*line;
+	char	*rem_line;
 
-    fd = open("test.txt", O_RDONLY);
-    if (fd < 0)
-        return (1);
+	if (!stash)
+		return (NULL);
+	index = find_newline(*stash);
+	line = malloc(index + 1);
+	if (!line)
+		return (NULL);
 
-    while ((bytes = read(fd, buffer, BUFFER_SIZE)) > 0)
-    {
-        buffer[bytes] = '\0';
-	stash = buffer;
-        printf("%s\n", buffer);
-    }
-
-    close(fd);
-    return (0);
+	i = 0
+	while(i =< index)
+	{
+		line[i] = stash[i];
+		i++;
+	}
+	i = 0
+	while (stash[i])
+		i++;
+	rem_line = malloc (i - index);
+	if (!rem _line)
+		return (NULL);
+	while (index =< i)
+	{
+		rem_line[index + 1] = stash[index];
+		index++;
+	}
+	free(stash);
+	*stash = rem_line;
 }
