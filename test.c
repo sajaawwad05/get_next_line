@@ -7,21 +7,26 @@
 # define BUFFER_SIZE 4
 #endif
 
-int static counter (int bytes)
+
+
+int find_newline(char *stash)
 {
-	int static count;
-	count = 0;
-	while (bytes >= 0)
+	int	i;
+
+	i = 0;
+	while (stash[i])
 	{
-		bytes--;
-		count++;
+		if (stash[i] == '\n')
+			return stash[i];
+		i++;
 	}
-	return count;
 }
+
 int main(void)
 {
     int fd;
     char buffer[BUFFER_SIZE + 1];
+    char *stash;
     int bytes;
 
     fd = open("test.txt", O_RDONLY);
@@ -31,10 +36,9 @@ int main(void)
     while ((bytes = read(fd, buffer, BUFFER_SIZE)) > 0)
     {
         buffer[bytes] = '\0';
-	printf("%d\n", counter(bytes));
+	stash = buffer;
         printf("%s\n", buffer);
     }
-    //printf("%d\n",counter(bytes));
 
     close(fd);
     return (0);
