@@ -76,38 +76,51 @@ char *read_and_stash(int fd, char *stash)
 	}
 	return (stash);
 }
-
 char *extract_line(char **stash)
 {
 	int	i;
 	int	index;
+	int	len;
 	char	*line;
 	char	*rem_line;
 
-	if (!stash)
+	if (!stash || !*stash || !**stash)
 		return (NULL);
 	index = find_newline(*stash);
+	index++;
+
 	line = malloc(index + 1);
 	if (!line)
 		return (NULL);
 
 	i = 0
-	while(i =< index)
+	while(i < index)
 	{
-		line[i] = stash[i];
+		line[i] = (*stash)[i];
 		i++;
 	}
-	i = 0
-	while (stash[i])
-		i++;
-	rem_line = malloc (i - index);
+	line[i] = '\0';
+	len = 0
+	while ((*stash)[len])
+		len++;
+
+	rem_line = malloc (len - index + 1);
 	if (!rem _line)
-		return (NULL);
-	while (index =< i)
 	{
-		rem_line[index + 1] = stash[index];
-		index++;
+		free(line);
+		return (NULL);
 	}
-	free(stash);
-	*stash = rem_line;
+	while (index < len)
+		rem_line[i++] = (*stash)[index++];
+	rem_line[i] = '\0';
+	free(*stash);
+    	if (rem_line[0] == '\0')
+    	{
+        	free(rem_line);
+        	*stash = NULL;
+    	}
+    	else
+        	*stash = rem_line;
+
+    	return (line);
 }
