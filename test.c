@@ -17,10 +17,35 @@ int find_newline(char *stash)
 	while (stash[i])
 	{
 		if (stash[i] == '\n')
-			return stash[i];
+			return (i);
 		i++;
 	}
+	return (-1);
 }
+char *read_and_stash(int fd, char *stash)
+{
+	int fd;
+	char buffer[BUFFER_SIZE + 1];
+	int bytes;
+	int i;
+
+	bytes = read(fd, buffer, BUFFER_SIZE);
+	if (bytes < 0)
+		return (1);
+	if (bytes == 0)
+		return (0);
+	buffer[bytes] = '\0';
+	while (buffer[bytes])
+		bytes++;
+	i = 0;
+	while (stash[i] != '\n')
+	{
+		buffer[bytes] = stash[i];
+		i++;
+	}
+	return stash;
+}
+
 
 int main(void)
 {
